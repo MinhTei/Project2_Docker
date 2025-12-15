@@ -1,0 +1,35 @@
+services:
+  # 1. Dịch vụ Database (Giả sử là Postgres như Project 3)
+  postgres:
+    image: postgres:14-alpine
+    container_name: project2_postgres
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: mysecretpassword # Cần khớp với code server.js
+      POSTGRES_DB: project2db
+    ports:
+      - "5432:5432"
+    volumes:
+      - project2_data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d # Khởi tạo DB
+
+  # 2. Dịch vụ Ứng dụng Node.js (App)
+  app:
+    build:
+      context: . # Tìm Dockerfile ở thư mục gốc
+      dockerfile: Dockerfile
+    container_name: project2_app
+    ports:
+      - "3000:3000" # Map cổng ứng dụng ra máy thật
+    environment:
+      # Cần thiết nếu server.js đọc DB_HOST từ môi trường
+      DB_HOST: postgres # <-- Tên host phải là tên service của DB
+      DB_USER: user
+      DB_PASSWORD: mysecretpassword
+      DB_NAME: project2db
+    depends_on:
+      - postgres
+    restart: always
+
+volumes:
+  project2_data:
